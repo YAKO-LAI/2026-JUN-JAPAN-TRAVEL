@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="伊勢名古屋遊">
+    
+    <title>2026 日本伊勢・名古屋 專屬旅遊App</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Noto Sans TC"', 'sans-serif'] },
+                    colors: { primary: '#1e3a8a', secondary: '#047857', accent: '#ea580c', food: '#b91c1c', shopping: '#7e22ce' }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ================= 1. 共用與行程表 CSS ================= */
+        body { background-color: #f8fafc; font-family:'Noto Sans TC',sans-serif; }
+        .it-tab-active { border-bottom: 3px solid #ea580c; color: #ea580c; font-weight: bold; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ================= 2. App 底部導覽列 CSS ================= */
+        .app-bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: #ffffff; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-around; padding: 0.5rem 0;
+            padding-bottom: env(safe-area-inset-bottom, 0.5rem);
+            z-index: 50; border-top: 1px solid #e2e8f0;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #64748b; font-size: 0.7rem; font-weight: 500; width: 25%;
+            cursor: pointer; transition: color 0.2s; background: none; border: none;
+        }
+        .nav-item i { font-size: 1.25rem; margin-bottom: 0.25rem; }
+        .nav-item.active { color: #ea580c; }
+        
+        .app-view { display: none; padding-bottom: 80px; }
+        .app-view.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ================= 3. 交通指南專屬 CSS ================= */
+        .transport-theme {
+            --bg:#F5F2EC; --surface:#FFFDF9; --surface2:#F0EBE0;
+            --text-primary:#1C1A14; --text-secondary:#5A5345; --text-muted:#9C9080;
+            --accent:#C84B2F; --accent-light:#F9EAE6; --accent-dark:#8C3220;
+            --blue:#2B5FA8; --blue-light:#E6EEFF; --green:#2E7D4F; --green-light:#E6F5EC;
+            --gold:#9A7020; --gold-light:#FBF4E0; --purple:#6B3FA0; --purple-light:#F0E8FF;
+            --teal:#1B7A78; --teal-light:#E2F5F4;
+            --border:rgba(28,26,20,0.1); --border-strong:rgba(28,26,20,0.2);
+            --radius:12px;
+            --shadow:0 2px 12px rgba(28,26,20,0.08),0 1px 3px rgba(28,26,20,0.06);
+            background: var(--bg); color: var(--text-primary); min-height: 100vh;
+        }
+        .transport-theme * { box-sizing: border-box; }
+        .t-header{background:var(--text-primary);color:#FFFDF9;padding:3rem 2rem 2.5rem;position:relative;overflow:hidden;}
+        .t-header::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;border-radius:50%;background:rgba(200,75,47,0.12);}
+        .t-header-inner{max-width:1060px;margin:0 auto;position:relative;z-index:1;}
+        .t-header-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:2rem;margin-bottom:2rem;}
+        .t-logo-area{display:flex;align-items:center;gap:1rem;}
+        .t-logo-icon{width:52px;height:52px;background:var(--accent);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+        .t-logo-text h1{font-family:'DM Serif Display',serif;font-size:2rem;line-height:1.15;color:#FFFDF9;letter-spacing:-0.01em; margin:0;}
+        .t-logo-text p{font-size:0.8rem;color:rgba(255,253,249,0.55);margin-top:4px;letter-spacing:0.08em;text-transform:uppercase; margin:0;}
+        .t-search-wrap{position:relative;width:100%;max-width:340px;}
+        .t-search-wrap input{width:100%;background:rgba(255,253,249,0.1);border:1px solid rgba(255,253,249,0.2);color:#FFFDF9;border-radius:100px;padding:0.65rem 1rem 0.65rem 2.75rem;font-size:0.875rem;outline:none;transition:all 0.2s;}
+        .t-search-icon{position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);font-size:0.9rem;opacity:0.5;}
+        .t-main{max-width:1060px;margin:0 auto;padding:2.5rem 2rem 4rem;}
+        .t-planner-box{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:1.75rem 2rem;margin-bottom:1.5rem;}
+        .t-planner-row{display:grid;grid-template-columns:1fr auto 1fr auto;gap:12px;align-items:end;}
+        .t-field-group { display: flex; flex-direction: column; gap: 6px; }
+        .t-field-group label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; margin: 0; }
+        .t-select-wrap select { width: 100%; padding: 0.65rem 2.5rem 0.65rem 1rem; border-radius: 8px; border: 1.5px solid var(--border-strong); background: var(--bg); font-size: 0.88rem; color: var(--text-primary); outline: none; cursor: pointer; }
+        .t-swap-btn { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--surface2); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+        .t-search-btn { padding: 0.65rem 1.75rem; background: var(--accent); color: #FFFDF9; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+        .t-route-results { display: none; } .t-route-results.show { display: block; }
+        .t-route-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+        .t-route-title { font-size: 1rem; font-weight: 700; }
+        .t-route-subtitle { font-size: 0.8rem; color: var(--text-muted); }
+        .t-route-cards { display: flex; flex-direction: column; gap: 1rem; }
+        .t-route-card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+        .t-route-card.recommended { border: 2px solid var(--accent); }
+        .t-route-card-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem 0.75rem; border-bottom: 1px solid var(--border); }
+        .t-route-card-left { display: flex; align-items: center; gap: 10px; }
+        .t-route-mode-icon { font-size: 1.3rem; width: 38px; height: 38px; background: var(--surface2); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .t-route-name { font-size: 0.975rem; font-weight: 700; }
+        .t-rec-badge { font-size: 0.68rem; font-weight: 700; background: var(--accent-light); color: var(--accent-dark); padding: 3px 9px; border-radius: 20px; }
+        .t-route-stats { display: flex; gap: 0; border-top: 1px solid var(--border); }
+        .t-route-stats .t-route-stat { flex: 1; padding: 0.85rem 1rem; text-align: center; border-right: 1px solid var(--border); }
+        .t-route-stats .t-route-stat:last-child { border-right: none; }
+        .t-route-stat-val { font-size: 1.15rem; font-weight: 700; color: var(--text-primary); display: block; }
+        .t-route-stat-val.blue { color: var(--blue); }
+        .t-route-stat-val.green { color: var(--green); }
+        .t-route-stat-lbl { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; display: block; }
+        .t-route-steps { padding: 1rem 1.25rem; }
+        .t-step { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+        .t-step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; margin-top: 6px; }
+        .t-step-dot.start { background: var(--green); }
+        .t-step-dot.end { background: var(--accent); }
+        .t-step-dot.transfer { background: var(--gold); }
+        .t-step-line { width: 8px; border-left: 2px dashed var(--border-strong); height: 16px; margin-left: 3px; flex-shrink: 0; }
+        .t-step-text { font-size: 0.845rem; line-height: 1.5; color: var(--text-secondary); }
+        .t-tip-box { background: var(--gold-light); border: 1px solid rgba(154,112,32,0.2); border-radius: var(--radius); padding: 0.9rem 1.1rem; margin-top: 1.25rem; }
+        .t-tip-box p { font-size: 0.845rem; color: #5A400A; line-height: 1.65; margin: 0; }
+        .t-no-route-box { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); padding: 2rem; text-align: center; }
+        .t-no-route-box h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .t-no-route-box p { font-size: 0.845rem; color: var(--text-secondary); line-height: 1.65; }
+        
+        .t-filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 2rem; }
+        .t-tab { padding: 0.45rem 1.1rem; border-radius: 100px; font-size: 0.82rem; font-weight: 500; border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); cursor: pointer; transition: all 0.2s; }
+        .t-tab.active { background: var(--text-primary); border-color: var(--text-primary); color: #FFFDF9; }
+        .t-result-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+        .t-result-count { font-size: 0.8rem; color: var(--text-muted); }
+        .t-clear-btn { font-size: 0.8rem; color: var(--accent); background: none; border: none; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+        .t-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+        .t-card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; animation: fadeUp 0.4s ease both; }
+        @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+        .t-card-accent { height: 4px; width: 100%; }
+        .t-card-body { padding: 1.25rem; flex: 1; }
+        .t-card-header { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 0.85rem; }
+        .t-card-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0; }
+        .t-cat-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+        .t-card-title { font-size: 0.975rem; font-weight: 700; line-height: 1.35; color: var(--text-primary); margin: 0; }
+        .t-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.9rem; padding-left: 56px; }
+        .t-tag { font-size: 0.72rem; padding: 3px 9px; border-radius: 6px; background: var(--surface2); color: var(--text-secondary); font-weight: 500; }
+        .t-card-content { font-size: 0.845rem; line-height: 1.75; color: var(--text-secondary); white-space: pre-line; padding-left: 56px; }
+        .t-empty { text-align: center; padding: 5rem 2rem; background: var(--surface); border-radius: var(--radius); border: 1.5px dashed var(--border-strong); }
+        
+        .scheme-airport { --cat-color: var(--blue); --cat-bg: var(--blue-light); --accent-bar: #2B5FA8; }
+        .scheme-metro { --cat-color: var(--purple); --cat-bg: var(--purple-light); --accent-bar: #6B3FA0; }
+        .scheme-bus { --cat-color: var(--green); --cat-bg: var(--green-light); --accent-bar: #2E7D4F; }
+        .scheme-ticket { --cat-color: var(--accent); --cat-bg: var(--accent-light); --accent-bar: #C84B2F; }
+        .scheme-regional { --cat-color: var(--teal); --cat-bg: var(--teal-light); --accent-bar: #1B7A78; }
+        .scheme-special { --cat-color: var(--gold); --cat-bg: var(--gold-light); --accent-bar: #9A7020; }
+        .t-card .t-card-accent { background: var(--accent-bar); }
+        .t-card .t-cat-label { color: var(--cat-color); }
+        .t-card .t-card-icon { background: var(--cat-bg); }
+
+        /* ================= 4. 記帳系統專屬 CSS ================= */
+        .expense-theme {
+            --ex-accent: #1D9E75; --ex-accent-light: #E1F5EE; --ex-accent-dark: #0F6E56;
+            --ex-radius: 12px; --ex-radius-sm: 8px;
+            --ex-bg-primary: #ffffff; --ex-bg-secondary: #f9f9f9; --ex-bg-tertiary: #f5f5f0;
+            --ex-border-secondary: #e0e0e0; --ex-border-tertiary: #ebebeb;
+            --ex-text-primary: #333333; --ex-text-secondary: #777777;
+            background: var(--ex-bg-tertiary); color: var(--ex-text-primary); min-height: 100vh;
+        }
+        .expense-theme * { box-sizing: border-box; }
+        .ex-app { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+        .ex-header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        .ex-header-titles h1 { font-size: 22px; font-weight: 500; display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+        .ex-header-titles p { font-size: 14px; color: var(--ex-text-secondary); margin: 0; }
+        .ex-cloud-status { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 4px 10px; background: #e3f2fd; color: #1976d2; border-radius: 20px; margin-top: 8px; }
+        .ex-trip-manager { display: flex; gap: 6px; align-items: center; background: var(--ex-bg-primary); padding: 8px 12px; border-radius: var(--ex-radius-sm); border: 0.5px solid var(--ex-border-tertiary); box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+        .ex-trip-manager select { padding: 6px 10px; border: 0.5px solid var(--ex-border-secondary); border-radius: 6px; font-size: 14px; background: var(--ex-bg-secondary); outline: none; cursor: pointer; }
+        
+        .ex-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+        .ex-stat-card { background: var(--ex-bg-primary); border: 0.5px solid var(--ex-border-tertiary); border-radius: var(--ex-radius-sm); padding: 1rem; }
+        .ex-stat-card .label { font-size: 12px; color: var(--ex-text-secondary); margin-bottom: 6px; }
+        .ex-stat-card .value { font-size: 22px; font-weight: 500; }
+        .ex-stat-card .sub { font-size: 12px; color: var(--ex-text-secondary); margin-top: 2px; }
+
+        .ex-tabs { display: flex; gap: 4px; background: var(--ex-bg-primary); border: 0.5px solid var(--ex-border-tertiary); border-radius: var(--ex-radius-sm); padding: 4px; margin-bottom: 1.5rem; }
+        .ex-tab { flex: 1; padding: 8px 12px; border: none; background: none; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--ex-text-secondary); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .ex-tab.active { background: var(--ex-accent); color: #fff; }
+
+        .ex-card { background: var(--ex-bg-primary); border: 0.5px solid var(--ex-border-tertiary); border-radius: var(--ex-radius); padding: 1.25rem; margin-bottom: 1rem; }
+        .ex-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .ex-form-group { display: flex; flex-direction: column; gap: 6px; }
+        .ex-form-group.full { grid-column: 1 / -1; }
+        .ex-form-group label { font-size: 12px; color: var(--ex-text-secondary); font-weight: 500; margin: 0; }
+        .ex-form-group input, .ex-form-group select, .ex-form-group textarea { padding: 8px 10px; border: 0.5px solid var(--ex-border-secondary); border-radius: var(--ex-radius-sm); font-size: 14px; background: var(--ex-bg-secondary); }
+        .ex-form-group textarea { resize: vertical; min-height: 70px; }
+        .ex-amount-row { display: flex; gap: 8px; }
+        .ex-amount-row input { flex: 1; }
+        .ex-amount-row select { width: 90px; }
+
+        .ex-ai-tag { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; background: var(--ex-accent-light); color: var(--ex-accent-dark); border-radius: 20px; width: fit-content; margin-top: 4px; }
+        
+        .ex-btn { padding: 9px 18px; border: 0.5px solid var(--ex-border-secondary); border-radius: var(--ex-radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; background: var(--ex-bg-primary); }
+        .ex-btn.primary { background: var(--ex-accent); color: #fff; border-color: var(--ex-accent); }
+        .ex-btn.danger { color: #A32D2D; border-color: transparent; background: transparent; }
+        .ex-btn.icon-only { padding: 6px; } 
+        .ex-btn.sm { padding: 5px 10px; font-size: 12px; }
+        .ex-btn-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1rem; }
+
+        .ex-category-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+        .ex-expense-item { background: var(--ex-bg-primary); border: 0.5px solid var(--ex-border-tertiary); border-radius: var(--ex-radius); padding: 1rem 1.25rem; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .ex-expense-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .ex-expense-info { flex: 1; min-width: 0; }
+        .ex-expense-name { font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .ex-receipt-link { font-size: 12px; color: var(--ex-accent); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; background: var(--ex-accent-light); border-radius: 12px; border: 0.5px solid rgba(29, 158, 117, 0.3); transition: all 0.2s; }
+        .ex-receipt-link:hover { background: #c8ebd8; }
+        .ex-expense-meta { font-size: 12px; color: var(--ex-text-secondary); display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+        .ex-expense-amount { text-align: right; flex-shrink: 0; }
+        .ex-expense-amount .original { font-size: 15px; font-weight: 500; }
+        .ex-expense-amount .twd { font-size: 12px; color: var(--ex-text-secondary); }
+        .ex-expense-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+        .ex-filter-row { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+        .ex-filter-row select, .ex-filter-row input { padding: 7px 10px; border: 0.5px solid var(--ex-border-secondary); border-radius: var(--ex-radius-sm); font-size: 13px; background: var(--ex-bg-primary); }
+        .ex-filter-row .spacer { flex: 1; }
+
+        .ex-upload-area { border: 1.5px dashed var(--ex-border-secondary); border-radius: var(--ex-radius); padding: 2.5rem; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .ex-upload-area.drag { border-color: var(--ex-accent); background: var(--ex-accent-light); }
+        .ex-upload-area i { font-size: 36px; color: var(--ex-text-secondary); margin-bottom: 12px; display: block; }
+        .ex-upload-area p { font-size: 14px; color: var(--ex-text-secondary); margin: 0; }
+        .ex-ocr-result { background: var(--ex-bg-secondary); border-radius: var(--ex-radius-sm); padding: 1rem; margin-top: 1rem; font-size: 13px; }
+        .ex-ocr-result h4 { font-size: 13px; font-weight: 500; margin-bottom: 8px; margin-top: 0; color: var(--ex-text-secondary); }
+
+        .ex-chart-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .ex-chart-bar-row .bar-label { width: 60px; font-size: 12px; color: var(--ex-text-secondary); text-align: right; flex-shrink: 0; }
+        .ex-chart-bar-row .bar-wrap { flex: 1; background: var(--ex-bg-secondary); border-radius: 4px; height: 22px; overflow: hidden; }
+        .ex-chart-bar-row .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 500; color: #fff; transition: width 0.5s; }
+        .ex-chart-bar-row .bar-val { width: 80px; font-size: 12px; text-align: right; color: var(--ex-text-secondary); flex-shrink: 0; }
+
+        .ex-exchange-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+        .ex-exchange-card { background: var(--ex-bg-secondary); border-radius: var(--ex-radius-sm); padding: 10px; text-align: center; }
+        .ex-exchange-card .curr { font-size: 18px; font-weight: 500; }
+        .ex-exchange-card .rate { font-size: 12px; color: var(--ex-text-secondary); }
+        .ex-section-title { font-size: 13px; font-weight: 500; color: var(--ex-text-secondary); margin-bottom: 12px; text-transform: uppercase; }
+        .ex-empty-state { text-align: center; padding: 3rem; color: var(--ex-text-secondary); }
+        .ex-empty-state i { font-size: 48px; margin-bottom: 12px; display: block; }
+
+        /* ====== 編輯 Modal 樣式 ====== */
+        .ex-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; backdrop-filter: blur(2px); }
+        .ex-modal { background: var(--ex-bg-primary); border-radius: var(--ex-radius); padding: 1.5rem; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .ex-modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+        .ex-modal-header h3 { margin: 0; font-size: 1.1rem; color: var(--ex-text-primary); }
+
+        @media(max-width:680px){
+            .t-header{padding:2rem 1.25rem;}
+            .t-main{padding:1.75rem 1.25rem 3rem;}
+            .t-planner-row{grid-template-columns:1fr;gap:10px;}
+            .t-swap-btn{display:none;}
+            .t-card-content, .t-tags{padding-left:0;}
+            
+            .ex-form-grid { grid-template-columns: 1fr; }
+            .ex-amount-row { flex-direction: row; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="view-itinerary" class="app-view active">
+        <header class="bg-primary text-white pt-8 pb-12 px-4 shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 opacity-10"><i class="fas fa-torii-gate text-9xl -mt-4 -mr-4"></i></div>
+            <div class="max-w-4xl mx-auto relative z-10">
+                <h1 class="text-2xl sm:text-3xl font-black mb-2 tracking-wide">2026 日本伊勢・名古屋</h1>
+                <p class="text-blue-200 font-medium text-lg flex items-center"><i class="far fa-calendar-alt mr-2"></i> 06/26 (五) ➝ 07/01 (三)</p>
+            </div>
+        </header>
+
+        <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-accent">
+                    <h2 class="text-xl font-bold mb-4 flex items-center text-primary"><i class="fas fa-plane-departure text-accent mr-3"></i>航班資訊</h2>
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 p-3 rounded-lg border border-blue-100 relative">
+                            <div class="absolute top-2 right-2 text-blue-300"><i class="fas fa-plane-departure"></i></div>
+                            <p class="text-sm font-bold text-blue-800 mb-1">去程：06/26 (五) 長榮 BR 134</p>
+                            <p class="text-xs text-slate-600 mb-1"><i class="fas fa-car mr-1"></i>03:30 機場接送：景福街58號 ➝ 桃機二航</p>
+                            <p class="font-medium text-slate-700">06:20 TPE ➝ 10:00 UKB (<a href="https://maps.google.com/?q=Kobe+Airport" target="_blank" class="text-blue-600 hover:text-blue-800 underline font-medium">神戶機場</a>)</p>
+                            <p class="text-xs text-slate-500 mt-1">座位：38J / 38K</p>
+                        </div>
+                        <div class="bg-orange-50 p-3 rounded-lg border border-orange-100 relative">
+                            <div class="absolute top-2 right-2 text-orange-300"><i class="fas fa-plane-arrival"></i></div>
+                            <p class="text-sm font-bold text-orange-800 mb-1">回程：06/30 (二) 樂桃 MM 723</p>
+                            <p class="font-medium text-slate-700">22:45 NGO ➝ 00:55 (+1) TPE</p>
+                            <p class="text-xs text-slate-600 mt-1"><i class="fas fa-car mr-1"></i>00:55 接送：桃機一航 ➝ 景福街58號</p>
+                            <p class="text-xs text-slate-500 mt-1">行李與座位：5F (1件) / 5E (2件)</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-secondary">
+                    <h2 class="text-xl font-bold mb-4 flex items-center text-primary"><i class="fas fa-hotel text-secondary mr-3"></i>住宿資訊</h2>
+                    <div class="space-y-4">
+                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <p class="text-sm font-bold text-secondary mb-1">Day 1 - Day 2 (共2晚)</p>
+                            <p class="font-medium text-slate-800 text-lg"><a href="https://maps.google.com/?q=Sanco+Inn+Iseshi+Ekimae" target="_blank" class="text-blue-600 hover:text-blue-800 underline font-medium">三交旅館 伊勢站前</a></p>
+                            <p class="text-sm text-slate-600 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-1"></i>三重縣伊勢市</p>
+                            <a href="https://www.sanco-inn.co.jp/ise/" target="_blank" class="inline-block bg-secondary text-white text-xs px-3 py-1.5 rounded font-medium transition hover:bg-green-800"><i class="fas fa-external-link-alt mr-1"></i>飯店官網</a>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <p class="text-sm font-bold text-secondary mb-1">Day 3 - Day 4 (共2晚)</p>
+                            <p class="font-medium text-slate-800 text-lg"><a href="https://maps.google.com/?q=Sotetsu+Fresa+Inn+Nagoya+Station+Sakuradoriguchi" target="_blank" class="text-blue-600 hover:text-blue-800 underline font-medium">相鐵 FRESA INN 名古屋站櫻通口</a></p>
+                            <p class="text-sm text-slate-600">名古屋站櫻通口</p>
+                            <p class="text-sm text-slate-600 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-1"></i>愛知縣名古屋市</p>
+                            <a href="https://sotetsu-hotels.com/fresa-inn/nagoya-sakuradoriguchi/" target="_blank" class="inline-block bg-secondary text-white text-xs px-3 py-1.5 rounded font-medium transition hover:bg-green-800"><i class="fas fa-external-link-alt mr-1"></i>飯店官網</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-food mb-8">
+                <h2 class="text-xl font-bold mb-4 flex items-center text-primary"><i class="fas fa-gift text-food mr-3"></i>美食&紀念品指南</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-orange-50 p-4 rounded-lg border border-orange-100">
+                        <p class="text-base font-bold text-orange-700 mb-2 border-b border-orange-200 pb-2"><i class="fas fa-torii-gate mr-1"></i>伊勢必吃美食</p>
+                        <div class="text-sm text-slate-700 space-y-3 mt-3">
+                            <p class="flex items-start"><span class="text-orange-500 mr-2"><i class="fas fa-check-circle"></i></span> <span><a href="https://www.akafuku.co.jp/" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium underline">赤福餅</a><br><span class="text-xs text-slate-500">伊勢神宮參拜必吃。</span></span></p>
+                            <p class="flex items-start"><span class="text-orange-500 mr-2"><i class="fas fa-check-circle"></i></span> <span><a href="https://www.ise-udon.net/" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium underline">伊勢烏龍麵</a><br><span class="text-xs text-slate-500">推薦山口屋。</span></span></p>
+                            <p class="flex items-start"><span class="text-orange-500 mr-2"><i class="fas fa-check-circle"></i></span> <span>松阪牛 / 手捏壽司</span></p>
+                        </div>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded-lg border border-red-100">
+                        <p class="text-base font-bold text-red-700 mb-2 border-b border-red-200 pb-2"><i class="fas fa-utensils mr-1"></i>名古屋名物</p>
+                        <div class="text-sm text-slate-700 space-y-3 mt-3">
+                            <p class="flex items-start"><span class="text-red-500 mr-2"><i class="fas fa-check-circle"></i></span> <span><a href="https://www.yabaton.com/" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium underline">矢場とん (味噌豬排)</a></span></p>
+                            <p class="flex items-start"><span class="text-red-500 mr-2"><i class="fas fa-check-circle"></i></span> <span><a href="http://yamamotoyahonten.co.jp/" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium underline">山本屋本店 (煮込烏龍麵)</a></span></p>
+                            <p class="flex items-start"><span class="text-red-500 mr-2"><i class="fas fa-check-circle"></i></span> <span><a href="https://www.komeda.co.jp/" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium underline">客美多咖啡 (Komeda)</a></span></p>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                        <p class="text-base font-bold text-blue-700 mb-2 border-b border-blue-200 pb-2"><i class="fas fa-shopping-bag mr-1"></i>車站必買伴手禮</p>
+                        <div class="text-sm text-slate-700 space-y-3 mt-3">
+                            <p class="flex items-start"><span class="text-blue-500 mr-2"><i class="fas fa-check-circle"></i></span> <span><a href="https://www.bankaku.co.jp/" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium underline">坂角總本舖 ゆかり</a></span></p>
+                            <p class="flex items-start"><span class="text-blue-500 mr-2"><i class="fas fa-check-circle"></i></span> <span><a href="https://www.tokyotuliprose.jp/" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium underline">TOKYO TULIP ROSE</a></span></p>
+                            <p class="flex items-start"><span class="text-blue-500 mr-2"><i class="fas fa-check-circle"></i></span> <span><a href="https://www.aoyagiuirou.co.jp/" target="_blank" class="text-blue-600 hover:text-blue-800 font-medium underline">青柳總本家</a></span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-t-xl shadow-sm border-b border-slate-200 overflow-x-auto no-scrollbar sticky top-0 z-30">
+                <div class="flex" id="itinerary-tabs">
+                    <button onclick="openItineraryTab('day1', this)" class="it-tab-btn it-tab-active flex-none py-4 px-6 text-sm font-medium text-slate-500">Day 1<br><span class="text-xs font-normal">6/26 伊勢</span></button>
+                    <button onclick="openItineraryTab('day2', this)" class="it-tab-btn flex-none py-4 px-6 text-sm font-medium text-slate-500">Day 2<br><span class="text-xs font-normal">6/27 神宮</span></button>
+                    <button onclick="openItineraryTab('day3', this)" class="it-tab-btn flex-none py-4 px-6 text-sm font-medium text-slate-500">Day 3<br><span class="text-xs font-normal">6/28 名古屋</span></button>
+                    <button onclick="openItineraryTab('day4', this)" class="it-tab-btn flex-none py-4 px-6 text-sm font-medium text-slate-500">Day 4<br><span class="text-xs font-normal">6/29 市區</span></button>
+                    <button onclick="openItineraryTab('day5', this)" class="it-tab-btn flex-none py-4 px-6 text-sm font-medium text-slate-500">Day 5<br><span class="text-xs font-normal">6/30 採購</span></button>
+                    <button onclick="openItineraryTab('day6', this)" class="it-tab-btn flex-none py-4 px-6 text-sm font-medium text-slate-500">Day 6<br><span class="text-xs font-normal">7/1 抵達</span></button>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 sm:p-6 rounded-b-xl shadow-md min-h-[500px]">
+                
+                <div id="it-day1" class="it-content block">
+                    <div class="mb-6 pb-2 border-b-2 border-slate-100 flex items-center justify-between"><h3 class="text-xl font-bold text-slate-800"><i class="fas fa-map-marked-alt text-accent mr-2"></i>Day 1 出發神戶 ➝ 阪神快速急行 ➝ 近鐵特急 ➝ 伊勢外宮參拜</h3></div>
+                    <div class="relative border-l-2 border-slate-200 ml-3 space-y-8 pb-4">
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-indigo-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-car"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">03:30 機場接送</p><p class="text-slate-600">搭乘 TMS 全鋒機場接送，從台北市文山區景福街58號前往桃園機場二航。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-plane"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">06:20 出發</p><p class="text-slate-600">長榮航空 BR 134 台北 (TPE) 起飛</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-blue-400 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-plane-arrival"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">10:00 抵達神戶</p><p class="text-slate-600"><a href="https://maps.google.com/?q=Kobe+Airport" target="_blank" class="text-blue-600 hover:text-blue-800 underline font-medium">神戶機場</a> (UKB) 入境、領行李、換日幣</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-train"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">10:45 交通</p><p class="text-slate-600">搭乘 Port Liner (<a href="https://maps.google.com/?q=Kobe+Airport" target="_blank" class="text-blue-600 hover:text-blue-800 underline font-medium">神戶機場</a> ➝ <a href="https://maps.google.com/?q=Sannomiya+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline font-medium">三宮</a>，約18分鐘)</p></div></div>
+                        
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-orange-400 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-utensils"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">午餐</p><p class="text-slate-600">神戶<a href="https://maps.google.com/?q=Sannomiya" target="_blank" class="text-blue-600 hover:text-blue-800 underline font-medium">三宮</a>周邊享用美食</p></div></div>
+                        
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-subway"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">交通</p><p class="text-slate-600">搭乘 阪神快速急行 (<a href="https://maps.google.com/?q=Sannomiya+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline font-medium">三宮</a> ➝ <a href="https://maps.google.com/?q=Osaka-Namba+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline font-medium">大阪難波</a>)</p></div></div>
+                        
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-green-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-train"></i></div><div class="pl-8 bg-orange-50 p-4 border border-orange-200 rounded-lg">
+                            <p class="font-bold text-orange-900 text-lg">13:10 【近鐵特急車次資訊】</p>
+                            <ul class="list-disc ml-5 text-sm text-slate-700 space-y-1 mt-1">
+                                <li>乘車區間：<a href="https://maps.google.com/?q=Osaka-Namba+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">大阪難波 (A01)</a> ➝ <a href="https://maps.google.com/?q=Iseshi+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">伊勢市 (M73)</a></li>
+                                <li>搭乘時間：13:10 出發 ➝ 14:54 抵達 (轉乘次數：0)</li>
+                                <li>車次資訊：Train No. 7303 (開往賢島)</li>
+                                <li>座位配置：1號車廂 (Car No. 1) 座位 12C, 12D (標準席)</li>
+                                <li>乘車人數：大人 2 人 (小孩 0 人)</li>
+                                <li>預訂編號：A46889 ／ 票號：33203620</li>
+                            </ul>
+                        </div></div>
+                        
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-indigo-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-suitcase-rolling"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">15:00 抵達伊勢</p><p class="text-slate-600">抵達「<a href="https://maps.google.com/?q=Iseshi+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">伊勢市站</a>」南口，步行2分鐘至<a href="https://maps.google.com/?q=Sanco+Inn+Iseshi+Ekimae" target="_blank" class="text-blue-600 hover:text-blue-800 underline">三交旅館</a>辦理 Check-in 並寄放行李。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-green-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-torii-gate"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">15:30 - 16:45 外宮參拜</p><p class="text-slate-600">步行6分鐘至<a href="https://maps.google.com/?q=Ise+Gegu" target="_blank" class="text-blue-600 hover:text-blue-800 underline">伊勢神宮外宮</a>。夕陽斜射、觀光客散去，感受神聖幽靜。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-pink-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-store"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">16:45 - 18:00 外宮參道散策</p><p class="text-slate-600">漫步<a href="https://maps.google.com/?q=Gegu+Sando" target="_blank" class="text-blue-600 hover:text-blue-800 underline">外宮參道</a>。必吃：「<a href="https://maps.google.com/?q=Butasute+Gegu" target="_blank" class="text-blue-600 hover:text-blue-800 underline">豚捨</a>」炸可樂餅、<a href="https://maps.google.com/?q=Yamamura+Milk+Gegu" target="_blank" class="text-blue-600 hover:text-blue-800 underline">山村乳業</a>牛奶布丁。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-hamburger"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">18:30 晚餐 (松阪牛盛宴)</p><p class="text-slate-600">步行8分鐘至「<a href="https://maps.google.com/?q=Isshobin+Ise+Miyamachi" target="_blank" class="text-blue-600 hover:text-blue-800 underline">一升瓶 伊勢宮町店</a>」，體驗「旋轉松阪牛燒肉」。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-hot-tub"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">晚上 飯店休憩</p><p class="text-slate-600">回<a href="https://maps.google.com/?q=Sanco+Inn+Iseshi+Ekimae" target="_blank" class="text-blue-600 hover:text-blue-800 underline">三交旅館</a>，享受館內大浴場「四季之湯」泡湯。</p></div></div>
+                    </div>
+                    <div class="mt-8 bg-slate-50 rounded-xl p-4 border border-slate-200 shadow-sm">
+                        <h4 class="text-sm font-bold text-slate-700 mb-2 flex items-center"><i class="fas fa-edit text-accent mr-2"></i>臨時筆記與行程修改</h4>
+                        <textarea id="note-day1" oninput="autoSaveNoteCloud('day1')" class="w-full h-24 p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-accent resize-y" placeholder="在此輸入交通備案、臨時想去的景點或任何修改..."></textarea>
+                        <div class="flex justify-end mt-2 items-center gap-3">
+                            <span id="note-status-day1" class="text-xs text-green-600 transition-opacity duration-300 opacity-0"><i class="fas fa-cloud-upload-alt"></i> 已儲存</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="it-day2" class="it-content hidden">
+                    <div class="mb-6 pb-2 border-b-2 border-slate-100 flex items-center justify-between"><h3 class="text-xl font-bold text-slate-800"><i class="fas fa-torii-gate text-accent mr-2"></i>Day 2 內宮晨參 ➝ 鳥羽海港吃海鮮 ➝ 二見浦夫婦岩夕陽</h3></div>
+                    <div class="relative border-l-2 border-slate-200 ml-3 space-y-8 pb-4">
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-bus"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">07:30 - 08:00 清晨出發</p><p class="text-slate-600">在<a href="https://maps.google.com/?q=Iseshi+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">伊勢市站</a>前搭乘「三重交通巴士」前往內宮，避開週末團客。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-torii-gate"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">08:00 - 10:00 內宮參拜</p><p class="text-slate-600">漫步<a href="https://maps.google.com/?q=Uji+Bridge" target="_blank" class="text-blue-600 hover:text-blue-800 underline">宇治橋</a>、<a href="https://maps.google.com/?q=Isuzu+River" target="_blank" class="text-blue-600 hover:text-blue-800 underline">五十鈴川</a>，參拜<a href="https://maps.google.com/?q=Ise+Naiku" target="_blank" class="text-blue-600 hover:text-blue-800 underline">伊勢神宮內宮</a>，吸收森林芬多精。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-orange-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-utensils"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">10:00 - 12:00 托福橫丁提早吃午餐</p><p class="text-slate-600">此時店家剛開不用排隊。必吃「<a href="https://maps.google.com/?q=Fukusuke+Ise+Udon" target="_blank" class="text-blue-600 hover:text-blue-800 underline">ふくすけ</a>」的伊勢烏龍麵、「<a href="https://maps.google.com/?q=Akafuku+Honten" target="_blank" class="text-blue-600 hover:text-blue-800 underline">赤福本店</a>」的赤福餅配抹茶。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-bus"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">12:15 - 12:45 移動至鳥羽</p><p class="text-slate-600">在內宮前搭乘「CAN巴士」直達終點「<a href="https://maps.google.com/?q=Toba+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">鳥羽站</a>」(持近鐵周遊券 Plus 版免費搭乘)。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-teal-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-fish"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">12:45 - 14:45 鳥羽海港小逛與大餐</p>
+                            <ul class="list-disc ml-5 mt-1 text-slate-600 text-sm">
+                                <li>逛逛車站正對面的「<a href="https://maps.google.com/?q=Toba+Ichiban+Gai" target="_blank" class="text-blue-600 hover:text-blue-800 underline">鳥羽一番街</a>」買伴手禮。</li>
+                                <li>午餐大啖鳥羽港頂級現烤海鮮（伊勢龍蝦、大鮑魚、野生扇貝）。</li>
+                                <li>走到車站後方的海濱步道吹海風、看觀光船。</li>
+                            </ul>
+                        </div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-bus"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">14:55 - 15:35 移動至二見浦</p><p class="text-slate-600">從鳥羽站搭乘回程「CAN巴士」在「<a href="https://maps.google.com/?q=Meoto+Iwa+East+Entrance" target="_blank" class="text-blue-600 hover:text-blue-800 underline">夫婦岩東口</a>」下車。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-orange-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-sun"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">15:40 - 17:00 二見浦夫婦岩晚霞</p><p class="text-slate-600">參拜<a href="https://maps.google.com/?q=Futami+Okitama+Shrine" target="_blank" class="text-blue-600 hover:text-blue-800 underline">二見興玉神社</a>，欣賞海面上的<a href="https://maps.google.com/?q=Meoto+Iwa" target="_blank" class="text-blue-600 hover:text-blue-800 underline">夫婦岩</a>與極美的海上晚霞。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-indigo-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-train"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">17:15 之後 返回伊勢市</p><p class="text-slate-600">搭巴士或JR鐵路返回<a href="https://maps.google.com/?q=Iseshi+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">伊勢市站</a>，在車站周邊享用居酒屋或在地割烹料理。</p></div></div>
+                    </div>
+                    <div class="mt-8 bg-slate-50 rounded-xl p-4 border border-slate-200 shadow-sm">
+                        <h4 class="text-sm font-bold text-slate-700 mb-2 flex items-center"><i class="fas fa-edit text-accent mr-2"></i>臨時筆記與行程修改</h4>
+                        <textarea id="note-day2" oninput="autoSaveNoteCloud('day2')" class="w-full h-24 p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-accent resize-y" placeholder="在此輸入交通備案、臨時想去的景點或任何修改..."></textarea>
+                        <div class="flex justify-end mt-2 items-center gap-3">
+                            <span id="note-status-day2" class="text-xs text-green-600 transition-opacity duration-300 opacity-0"><i class="fas fa-cloud-upload-alt"></i> 已儲存</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="it-day3" class="it-content hidden">
+                    <div class="mb-6 pb-2 border-b-2 border-slate-100 flex items-center justify-between"><h3 class="text-xl font-bold text-slate-800"><i class="fas fa-ship text-accent mr-2"></i>Day 3 深度志摩絕景 ➝ 登上豪華特急「志摩之風」</h3></div>
+                    <div class="relative border-l-2 border-slate-200 ml-3 space-y-8 pb-4">
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-indigo-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-door-open"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">08:30 辦理退房</p><p class="text-slate-600">在<a href="https://maps.google.com/?q=Sanco+Inn+Iseshi+Ekimae" target="_blank" class="text-blue-600 hover:text-blue-800 underline">三交旅館</a>辦理 Check-out，拉著行李前往隔壁的伊勢市站。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-train"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">08:55 - 09:42 直奔終點賢島</p><p class="text-slate-600">從<a href="https://maps.google.com/?q=Iseshi+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">伊勢市站</a>搭乘【近鐵特急】，一路坐到終點「<a href="https://maps.google.com/?q=Kashikojima+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">賢島站</a>」 (車程47分鐘)。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-yellow-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-lock"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">09:45 - 09:55 行李聰明寄放</p><p class="text-slate-600">抵達賢島站後，將大行李箱鎖在車站外置物櫃 (或站外全家便利商店)。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-cyan-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-ship"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">10:15 - 11:05 英虞灣大帆船巡航</p><p class="text-slate-600">從賢島站步行2分鐘到港口，搭乘<a href="https://maps.google.com/?q=Kashikojima+Espanya+Cruise" target="_blank" class="text-blue-600 hover:text-blue-800 underline">賢島西班牙巡航船(Espanya Cruise)</a>，遊覽珍珠養殖海灣。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-orange-400 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-utensils"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">11:15 - 12:15 海鮮午餐</p><p class="text-slate-600">在<a href="https://maps.google.com/?q=Kashikojima+Port" target="_blank" class="text-blue-600 hover:text-blue-800 underline">賢島港</a>邊的餐廳享用當季現烤的網元海鮮（如鮑魚、伊勢龍蝦）。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-subway"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">12:35 - 12:40 前往橫山展望台</p><p class="text-slate-600">從賢島站搭近鐵往回坐2站，在「<a href="https://maps.google.com/?q=Ugata+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">鵜方站</a>」下車。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-teal-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-mountain"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">12:45 - 14:45 橫山展望台特級絕景</p><p class="text-slate-600">在鵜方站前搭計程車直達<a href="https://maps.google.com/?q=Yokoyama+Observatory" target="_blank" class="text-blue-600 hover:text-blue-800 underline">橫山展望台</a>。俯瞰沉降式海岸絕景，並在「<a href="https://maps.google.com/?q=Mirador+Shima+Sky+Cafe" target="_blank" class="text-blue-600 hover:text-blue-800 underline">天空咖啡廳</a>」享用午茶。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-taxi"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">14:50 - 15:10 返回終點賢島站</p><p class="text-slate-600">搭計程車回到鵜方站，坐火車回到「<a href="https://maps.google.com/?q=Kashikojima+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">賢島站</a>」，提領大行李箱。</p></div></div>
+                        
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-yellow-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-star"></i></div><div class="pl-8 bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                            <p class="font-bold text-slate-800 text-lg text-yellow-900 mb-2">15:40 觀光特急「志摩之風 Shimakaze」</p>
+                            <ul class="list-disc ml-5 text-sm text-slate-700 space-y-1">
+                                <li>乘車車站：<a href="https://maps.google.com/?q=Kashikojima+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">賢島站</a> ➝ 目的地：<a href="https://maps.google.com/?q=Kintetsu-Nagoya+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">近鐵名古屋站</a></li>
+                                <li>發車時間：15:40 ➝ 抵達時間：17:44</li>
+                                <li>班次資訊：Train No. 7510 ／ 預訂編號：A23436</li>
+                                <li>座位：6號車廂 (Car No. 6) 6A、7A (Premium 頂級座)</li>
+                            </ul>
+                        </div></div>
+                        
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-indigo-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-building"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">17:44 抵達名古屋</p><p class="text-slate-600">順利抵達，步行前往<a href="https://maps.google.com/?q=Sotetsu+Fresa+Inn+Nagoya+Station+Sakuradoriguchi" target="_blank" class="text-blue-600 hover:text-blue-800 underline">相鐵 FRESA INN</a>辦理入住。</p></div></div>
+                    </div>
+                    <div class="mt-8 bg-slate-50 rounded-xl p-4 border border-slate-200 shadow-sm">
+                        <h4 class="text-sm font-bold text-slate-700 mb-2 flex items-center"><i class="fas fa-edit text-accent mr-2"></i>臨時筆記與行程修改</h4>
+                        <textarea id="note-day3" oninput="autoSaveNoteCloud('day3')" class="w-full h-24 p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-accent resize-y" placeholder="在此輸入交通備案、臨時想去的景點或任何修改..."></textarea>
+                        <div class="flex justify-end mt-2 items-center gap-3">
+                            <span id="note-status-day3" class="text-xs text-green-600 transition-opacity duration-300 opacity-0"><i class="fas fa-cloud-upload-alt"></i> 已儲存</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="it-day4" class="it-content hidden">
+                    <div class="mb-6 pb-2 border-b-2 border-slate-100 flex items-center justify-between"><h3 class="text-xl font-bold text-slate-800"><i class="fas fa-city text-accent mr-2"></i>Day 4 歷史文化、市區購物與極致高空夜景</h3></div>
+                    <div class="relative border-l-2 border-slate-200 ml-3 space-y-8 pb-4">
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-gopuram"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">09:30 - 11:30 歷史沉澱：熱田神宮</p>
+                            <p class="text-slate-600">活動：參拜日本三大神宮之一的<a href="https://maps.google.com/?q=Atsuta+Jingu" target="_blank" class="text-blue-600 hover:text-blue-800 underline">熱田神宮</a>，在古木參天的幽靜境內消暑散步。</p>
+                            <p class="text-sm text-slate-500 mt-1">美食：在神宮內的「<a href="https://maps.google.com/?q=Miya+Kishimen+Atsuta+Jingu" target="_blank" class="text-blue-600 hover:text-blue-800 underline">宮きしめん</a>」享用道地的名古屋特色棊子麵（平打烏龍麵）。</p>
+                        </div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-pink-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-shopping-bag"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">12:00 - 15:00 庶民活力：大須觀音 & 大須商店街</p>
+                            <p class="text-slate-600">交通：搭乘地鐵名城線至「上前津站」或鶴舞線至「大須觀音站」。</p>
+                            <p class="text-slate-600 mt-1">活動：參拜<a href="https://maps.google.com/?q=Osu+Kannon" target="_blank" class="text-blue-600 hover:text-blue-800 underline">大須觀音</a>，隨後混入充滿庶民活力的<a href="https://maps.google.com/?q=Osu+Shopping+District" target="_blank" class="text-blue-600 hover:text-blue-800 underline">大須商店街</a>，挖掘古著、雜貨與平價服飾。沿路品嚐大須炸雞、鯛魚燒等特色小吃。</p>
+                        </div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-purple-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-building"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">15:30 - 18:30 潮流核心：榮商圈 & 綠洲21</p>
+                            <p class="text-slate-600">交通：搭乘地鐵名城線至「<a href="https://maps.google.com/?q=Sakae+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">榮站</a>」。</p>
+                            <p class="text-slate-600 mt-1">活動：在<a href="https://maps.google.com/?q=Sakae+Shopping+District" target="_blank" class="text-blue-600 hover:text-blue-800 underline">榮商圈</a>的百貨公司與 Central Park 地下街盡情購物。傍晚登上「<a href="https://maps.google.com/?q=Oasis+21" target="_blank" class="text-blue-600 hover:text-blue-800 underline">綠洲21</a>」的玻璃水之宇宙船，拍攝與隔壁「<a href="https://maps.google.com/?q=Chubu+Electric+Power+MIRAI+TOWER" target="_blank" class="text-blue-600 hover:text-blue-800 underline">中部電力 MIRAI TOWER（電視塔）</a>」互相輝映的唯美夜景。</p>
+                        </div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-indigo-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-moon"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">19:00 - 21:00 極致夜景：MIDLAND SQUARE 戶外觀景台</p>
+                            <p class="text-slate-600">交通：搭乘地鐵東山線回到「<a href="https://maps.google.com/?q=Nagoya+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">名古屋站</a>」。</p>
+                            <p class="text-slate-600 mt-1">活動：登上東海地區最高開放式觀景台 <a href="https://maps.google.com/?q=Sky+Promenade+Midland+Square" target="_blank" class="text-blue-600 hover:text-blue-800 underline">Sky Promenade</a>，享受 360 度無死角的浪漫都市夜景與高空微風。</p>
+                            <p class="text-sm text-slate-500 mt-1">晚餐推薦：在館內或名古屋站地下街（ESCA），享用名店的「手羽先（炸雞翅）」或「味噌豬排」。</p>
+                        </div></div>
+                    </div>
+                    <div class="mt-8 bg-slate-50 rounded-xl p-4 border border-slate-200 shadow-sm">
+                        <h4 class="text-sm font-bold text-slate-700 mb-2 flex items-center"><i class="fas fa-edit text-accent mr-2"></i>臨時筆記與行程修改</h4>
+                        <textarea id="note-day4" oninput="autoSaveNoteCloud('day4')" class="w-full h-24 p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-accent resize-y" placeholder="在此輸入交通備案、臨時想去的景點或任何修改..."></textarea>
+                        <div class="flex justify-end mt-2 items-center gap-3">
+                            <span id="note-status-day4" class="text-xs text-green-600 transition-opacity duration-300 opacity-0"><i class="fas fa-cloud-upload-alt"></i> 已儲存</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="it-day5" class="it-content hidden">
+                    <div class="mb-6 pb-2 border-b-2 border-slate-100 flex items-center justify-between"><h3 class="text-xl font-bold text-slate-800"><i class="fas fa-hot-tub text-accent mr-2"></i>Day 5 名站文青散策、機場全套溫泉與鰻魚飯大餐</h3></div>
+                    <div class="relative border-l-2 border-slate-200 ml-3 space-y-8 pb-4">
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-slate-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-lock"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">09:30 - 10:00 飯店退房 & 寄存行李</p><p class="text-slate-600">辦理退房，將大件行李寄存在飯店櫃檯，或直接拉到<a href="https://maps.google.com/?q=Nagoya+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">名古屋車站</a>的投幣式置物櫃寄存。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-orange-400 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-coffee"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">10:00 - 12:00 四間道 & 圓頓寺老街散策</p>
+                            <p class="text-slate-600">交通：從名古屋站步行約 10-15 分鐘（或搭地鐵櫻通線至「<a href="https://maps.google.com/?q=Kokusai-Center+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">國際中心站</a>」）。</p>
+                            <p class="text-slate-600 mt-1">活動：在保留江戶時代黑牆木造建築的古樸街區<a href="https://maps.google.com/?q=Shikemichi" target="_blank" class="text-blue-600 hover:text-blue-800 underline">四間道</a>與<a href="https://maps.google.com/?q=Endonji+Shopping+Street" target="_blank" class="text-blue-600 hover:text-blue-800 underline">圓頓寺老街</a>漫步，平日早上遊客極少、氛圍沉靜。可以找一家古民家改建的文青咖啡廳享用經典的「小倉紅豆吐司」早午餐。</p>
+                        </div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-purple-400 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-shopping-cart"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">12:00 - 13:40 名古屋車站商圈最後衝刺</p><p class="text-slate-600">活動：回到車站周邊，逛 <a href="https://maps.google.com/?q=JR+Gate+Tower" target="_blank" class="text-blue-600 hover:text-blue-800 underline">JR Gate Tower</a> 或高島屋百貨，補齊衣服、生活雜貨。中午可在百貨美食街隨意吃點輕食墊胃。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-train"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">14:00 - 14:40 移動：前往中部國際機場</p><p class="text-slate-600">回車站取行李，至「<a href="https://maps.google.com/?q=Meitetsu-Nagoya+Station" target="_blank" class="text-blue-600 hover:text-blue-800 underline">名鐵名古屋站</a>」搭乘名鐵特急（μ-SKY），約 28-35 分鐘直達機場。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-teal-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-hot-tub"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">15:00 - 17:30 機場溫泉體驗 & 伴手禮最後衝刺</p>
+                            <p class="text-slate-600"><strong>溫泉：</strong> 前往第 1 航廈 4 樓的 <a href="https://maps.google.com/?q=SOLA+SPA+Fu+no+Yu" target="_blank" class="text-blue-600 hover:text-blue-800 underline">SOLA SPA 風之湯</a>。體驗日本少數可以「一邊泡湯、一邊看飛機起降與海景」的展望風呂，搭機前洗去疲勞！</p>
+                            <p class="text-slate-600 mt-1"><strong>購物：</strong> 在藍天城的江戶風商店街將名古屋所有知名伴手禮（如：蝦餅、赤福、小倉餅乾）一次買齊。</p>
+                        </div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-orange-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-sun"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">17:30 - 18:00 戶外展望台賞落日</p><p class="text-slate-600">走到向海面延伸 300 公尺的戶外觀觀景台 <a href="https://maps.google.com/?q=Sky+Deck+Chubu+Centrair" target="_blank" class="text-blue-600 hover:text-blue-800 underline">Sky Deck</a>，吹著涼爽海風，欣賞絕美的海景日落與飛機起降。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-utensils"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">18:00 - 19:30 完美的最後一餐：鰻魚飯三吃</p><p class="text-slate-600">美食：在機場 4 樓的 <a href="https://maps.google.com/?q=Maruya+Honten+Chubu+Centrair" target="_blank" class="text-blue-600 hover:text-blue-800 underline">まるや本店</a> 享用正宗的鰻魚飯三吃。品嚐炭火烤到外酥內軟的鰻魚，體驗「原味、加佐料、茶泡飯」三種層次的銷魂吃法。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-clipboard-check"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">19:30 之後 辦理登機 & 免稅店最後補貨</p><p class="text-slate-600">前往國際線櫃檯辦理托運與 Check-in，過安檢後在免稅店做最後補貨。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-indigo-600 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-plane-departure"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">22:45 起飛回台</p><p class="text-slate-600">搭乘 樂桃 MM 723 班機從名古屋 (NGO) 起飛，準備平安返家。</p></div></div>
+                    </div>
+                    <div class="mt-8 bg-slate-50 rounded-xl p-4 border border-slate-200 shadow-sm">
+                        <h4 class="text-sm font-bold text-slate-700 mb-2 flex items-center"><i class="fas fa-edit text-accent mr-2"></i>臨時筆記與行程修改</h4>
+                        <textarea id="note-day5" oninput="autoSaveNoteCloud('day5')" class="w-full h-24 p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-accent resize-y" placeholder="在此輸入交通備案、臨時想去的景點或任何修改..."></textarea>
+                        <div class="flex justify-end mt-2 items-center gap-3">
+                            <span id="note-status-day5" class="text-xs text-green-600 transition-opacity duration-300 opacity-0"><i class="fas fa-cloud-upload-alt"></i> 已儲存</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="it-day6" class="it-content hidden">
+                    <div class="mb-6 pb-2 border-b-2 border-slate-100 flex items-center justify-between"><h3 class="text-xl font-bold text-slate-800"><i class="fas fa-home text-accent mr-2"></i>Day 6 抵達台北・返家</h3></div>
+                    <div class="relative border-l-2 border-slate-200 ml-3 space-y-8 pb-4">
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-plane-arrival"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">00:55 抵達台灣</p><p class="text-slate-600">抵達<a href="https://maps.google.com/?q=Taoyuan+International+Airport" target="_blank" class="text-blue-600 hover:text-blue-800 underline">台北桃園機場</a> (TPE) 航廈，完成入境手續。</p></div></div>
+                        <div class="relative"><div class="absolute -left-[1.1rem] bg-indigo-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow"><i class="fas fa-car"></i></div><div class="pl-8"><p class="font-bold text-slate-800 text-lg">00:55 之後 專車返家</p><p class="text-slate-600">搭乘 TMS 全鋒機場接送，從桃園機場返回台北市文山區景福街58號，旅程圓滿結束！</p></div></div>
+                    </div>
+                    <div class="mt-8 bg-slate-50 rounded-xl p-4 border border-slate-200 shadow-sm">
+                        <h4 class="text-sm font-bold text-slate-700 mb-2 flex items-center"><i class="fas fa-edit text-accent mr-2"></i>臨時筆記與行程修改</h4>
+                        <textarea id="note-day6" oninput="autoSaveNoteCloud('day6')" class="w-full h-24 p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-accent resize-y" placeholder="在此輸入交通備案、臨時想去的景點或任何修改..."></textarea>
+                        <div class="flex justify-end mt-2 items-center gap-3">
+                            <span id="note-status-day6" class="text-xs text-green-600 transition-opacity duration-300 opacity-0"><i class="fas fa-cloud-upload-alt"></i> 已儲存</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <div id="view-planner" class="app-view transport-theme">
+        <header class="t-header">
+            <div class="t-header-inner">
+                <div class="t-header-top">
+                    <div class="t-logo-area">
+                        <div class="t-logo-icon">🗺️</div>
+                        <div class="t-logo-text"><h1>交通路線規劃</h1><p>Transport Route Planner</p></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <main class="t-main">
+            <div class="t-planner-box">
+                <div class="t-planner-row">
+                    <div class="t-field-group">
+                        <label>📍 出發地</label>
+                        <div class="t-select-wrap"><select id="fromSelect"></select></div>
+                    </div>
+                    <button class="t-swap-btn" id="swapBtn" title="互換">⇄</button>
+                    <div class="t-field-group">
+                        <label>🏁 目的地</label>
+                        <div class="t-select-wrap"><select id="toSelect"></select></div>
+                    </div>
+                    <button class="t-search-btn" id="planBtn">查詢路線</button>
+                </div>
+            </div>
+            <div class="t-route-results" id="routeResults">
+                <div class="t-route-header">
+                    <div>
+                        <div class="t-route-title" id="routeTitle"></div>
+                        <div class="t-route-subtitle" id="routeSubtitle"></div>
+                    </div>
+                </div>
+                <div class="t-route-cards" id="routeCards"></div>
+                <div class="t-tip-box" id="tipBox" style="display:none"><p id="tipText"></p></div>
+            </div>
+        </main>
+    </div>
+
+    <div id="view-db" class="app-view transport-theme">
+        <header class="t-header">
+            <div class="t-header-inner">
+                <div class="t-header-top">
+                    <div class="t-logo-area">
+                        <div class="t-logo-icon">📋</div>
+                        <div class="t-logo-text"><h1>名古屋交通資料庫</h1><p>Transport Knowledge Base</p></div>
+                    </div>
+                    <div class="t-search-wrap">
+                        <span class="t-search-icon">🔍</span>
+                        <input type="text" id="searchInput" placeholder="搜尋：地鐵、票券、樂高…" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+        </header>
+        <main class="t-main">
+            <div class="t-filter-tabs" id="filterTabs">
+                <button class="t-tab active" data-cat="全部">全部</button>
+                <button class="t-tab" data-cat="機場交通">✈️ 機場交通</button>
+                <button class="t-tab" data-cat="地下鐵">🚇 地下鐵</button>
+                <button class="t-tab" data-cat="巴士">🚌 巴士</button>
+                <button class="t-tab" data-cat="優惠票券">🎫 優惠票券</button>
+                <button class="t-tab" data-cat="近郊鐵道">🚂 近郊鐵道</button>
+            </div>
+            <div class="t-result-meta">
+                <span class="t-result-count" id="resultCount"></span>
+                <button class="t-clear-btn" id="clearBtn" style="display:none">清除搜尋條件</button>
+            </div>
+            <div class="t-grid" id="cardGrid"></div>
+        </main>
+    </div>
+
+    <div id="view-expense" class="app-view expense-theme">
+        <div class="ex-app">
+            <div class="ex-header-top">
+                <div class="ex-header-titles">
+                    <h1><i class="ti ti-wallet" style="color:var(--ex-accent)"></i> 旅遊記帳系統</h1>
+                    <p>本機儲存 (僅存於此瀏覽器) · 自動換算 · 支援多旅程</p>
+                    <div class="ex-cloud-status" style="background:#E1F5EE; color:#0F6E56;"><i class="ti ti-loader"></i> 正在連線雲端...</div>
+                </div>
+                
+                <div class="ex-trip-manager">
+                    <i class="ti ti-plane-departure" style="color: var(--ex-text-secondary); margin-right: 4px;"></i>
+                    <select id="ex-trip-selector" onchange="exSwitchTrip()"></select>
+                    <button class="ex-btn sm icon-only" onclick="exAddTrip()" title="新增旅程"><i class="ti ti-plus"></i></button>
+                    <button class="ex-btn sm danger icon-only" onclick="exDeleteTrip()" title="刪除目前旅程"><i class="ti ti-trash"></i></button>
+                </div>
+            </div>
+
+            <div class="ex-stats-grid">
+                <div class="ex-stat-card"><div class="label">本趟總花費（TWD）</div><div class="value" id="ex-stat-total">$0</div><div class="sub">僅計算目前旅程</div></div>
+                <div class="ex-stat-card"><div class="label">本趟消費筆數</div><div class="value" id="ex-stat-count">0</div><div class="sub">筆記錄</div></div>
+                <div class="ex-stat-card"><div class="label">今日花費</div><div class="value" id="ex-stat-today">$0</div><div class="sub">TWD</div></div>
+            </div>
+
+            <div class="ex-tabs">
+                <button class="ex-tab active" onclick="exSwitchTab('list', this)"><i class="ti ti-list"></i> 記錄清單</button>
+                <button class="ex-tab" onclick="exSwitchTab('add', this)"><i class="ti ti-plus"></i> 新增記帳</button>
+                <button class="ex-tab" onclick="exSwitchTab('ocr', this)"><i class="ti ti-scan"></i> 上傳發票/附件</button>
+                <button class="ex-tab" onclick="exSwitchTab('analysis', this)"><i class="ti ti-chart-pie"></i> 分析報表</button>
+            </div>
+
+            <div id="ex-tab-list" class="ex-tab-content">
+                <div class="ex-filter-row">
+                    <select id="ex-filter-cat" onchange="exRenderList()"><option value="">所有類別</option></select>
+                    <select id="ex-filter-curr" onchange="exRenderList()"><option value="">所有幣別</option></select>
+                    <input type="text" id="ex-filter-search" placeholder="搜尋..." oninput="exRenderList()" style="width:160px">
+                    <div class="spacer"></div>
+                    <button class="ex-btn sm" onclick="exExportCSV()"><i class="ti ti-download"></i> 匯出本趟 CSV</button>
+                </div>
+                <div class="ex-expense-list" id="ex-expense-list"></div>
+            </div>
+
+            <div id="ex-tab-add" class="ex-tab-content" style="display:none">
+                <div class="ex-card">
+                    <div class="ex-section-title">新增消費記錄 (加入至當前旅程)</div>
+                    <div class="ex-form-grid">
+                        <div class="ex-form-group full">
+                            <label>消費名稱</label>
+                            <input type="text" id="ex-f-name" placeholder="例：壽司郎午餐、機場接駁車..." oninput="exAutoAnalyze()">
+                            <div id="ex-f-ai-tag" style="display:none" class="ex-ai-tag"><i class="ti ti-sparkles"></i> <span id="ex-f-ai-text">AI 分析中</span></div>
+                        </div>
+                        <div class="ex-form-group">
+                            <label>金額</label>
+                            <div class="ex-amount-row"><input type="number" id="ex-f-amount" placeholder="0" min="0" step="0.01"><select id="ex-f-currency" class="ex-currency-select"></select></div>
+                        </div>
+                        <div class="ex-form-group"><label>日期</label><input type="date" id="ex-f-date"></div>
+                        <div class="ex-form-group"><label>類別</label><select id="ex-f-category" class="ex-category-select"></select></div>
+                        <div class="ex-form-group"><label>地點</label><input type="text" id="ex-f-location" placeholder="例：東京、大阪..."></div>
+                        <div class="ex-form-group full"><label>備註</label><textarea id="ex-f-note" placeholder="備註（選填）"></textarea></div>
+                    </div>
+                    <div class="ex-btn-row">
+                        <button class="ex-btn" onclick="exClearForm()"><i class="ti ti-x"></i> 清除</button>
+                        <button class="ex-btn primary" onclick="exSaveExpense()"><i class="ti ti-check"></i> 儲存記錄</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ex-tab-ocr" class="ex-tab-content" style="display:none">
+                <div class="ex-card">
+                    <div class="ex-section-title">上傳發票與影像留存 (加入至當前旅程)</div>
+                    
+                    <div class="ex-upload-area" id="ex-upload-area" onclick="exOcrNotAvailable()">
+                        <i class="ti ti-file-upload"></i>
+                        <p><strong>此功能尚未開放</strong></p>
+                        <p style="font-size:0.85em;opacity:0.7;margin-top:4px">發票辨識／自動建檔功能仍在開發中，請改用「新增記帳」手動輸入。</p>
+                    </div>
+                    
+                    <div id="ex-ocr-preview" style="display:none; margin-top:1rem;">
+                        <img id="ex-ocr-img" style="max-width:100%; border-radius:8px; border:0.5px solid var(--ex-border-tertiary); display:none;">
+                        <div id="ex-ocr-file-info" style="display:none; align-items:center; gap:12px; padding:16px; background:var(--ex-bg-secondary); border-radius:8px; border:1px solid var(--ex-border-tertiary)"></div>
+                    </div>
+                    
+                    <div id="ex-ocr-status" style="display:none; margin-top:1rem; font-size:12px; color:var(--ex-accent)"></div>
+                    
+                    <div id="ex-ocr-fields" style="display:none; margin-top:1rem;">
+                        <div class="ex-ocr-result">
+                            <h4><i class="ti ti-sparkles"></i> 讀取與分析結果 (可修改)</h4>
+                            <div class="ex-form-grid" style="margin-top:10px">
+                                <div class="ex-form-group full"><label>消費名稱</label><input type="text" id="ex-ocr-name"></div>
+                                <div class="ex-form-group"><label>金額</label><div class="ex-amount-row"><input type="number" id="ex-ocr-amount"><select id="ex-ocr-currency" class="ex-currency-select"></select></div></div>
+                                <div class="ex-form-group"><label>日期</label><input type="date" id="ex-ocr-date"></div>
+                                <div class="ex-form-group"><label>類別</label><select id="ex-ocr-category" class="ex-category-select"></select></div>
+                            </div>
+                            <div class="ex-btn-row"><button class="ex-btn primary" onclick="exOcrNotAvailable()"><i class="ti ti-cloud-upload"></i> 儲存記錄與上傳附件</button></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ex-tab-analysis" class="ex-tab-content" style="display:none">
+                <div class="ex-card" style="margin-bottom:1rem">
+                    <div class="ex-section-title">各類別花費佔比 (TWD)</div>
+                    <div id="ex-chart-cat"></div>
+                </div>
+                <div class="ex-card" style="margin-bottom:1rem">
+                    <div class="ex-section-title">幣別換算匯率（參考）</div>
+                    <div class="ex-exchange-grid" id="ex-exchange-grid-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="ex-edit-modal" style="display:none" class="ex-modal-overlay">
+        <div class="ex-modal expense-theme">
+            <div class="ex-modal-header">
+                <h3>編輯消費記錄</h3>
+                <button class="ex-btn sm" onclick="exCloseModal()"><i class="ti ti-x"></i></button>
+            </div>
+            <div class="ex-form-grid">
+                <div class="ex-form-group full"><label>消費名稱</label><input type="text" id="ex-e-name"></div>
+                <div class="ex-form-group"><label>金額</label><div class="ex-amount-row"><input type="number" id="ex-e-amount"><select id="ex-e-currency" class="ex-currency-select"></select></div></div>
+                <div class="ex-form-group"><label>日期</label><input type="date" id="ex-e-date"></div>
+                <div class="ex-form-group"><label>類別</label><select id="ex-e-category" class="ex-category-select"></select></div>
+                <div class="ex-form-group"><label>地點</label><input type="text" id="ex-e-location"></div>
+                <div class="ex-form-group full"><label>備註</label><textarea id="ex-e-note"></textarea></div>
+                
+                <div class="ex-form-group full">
+                    <label>發票 / 附件（補傳或預覽）</label>
+                    <div id="ex-e-img-preview" style="display:none; margin-bottom:8px;">
+                        <img id="ex-e-img" style="max-width:100%; max-height:160px; border-radius:8px; border:0.5px solid var(--ex-border-tertiary); display:none;">
+                        <div id="ex-e-file-info" style="display:none; align-items:center; gap:12px; padding:12px; background:var(--ex-bg-secondary); border-radius:8px; border:1px solid var(--ex-border-tertiary)"></div>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <button class="ex-btn sm" type="button" onclick="document.getElementById('ex-e-file-input').value=''; document.getElementById('ex-e-file-input').click()">
+                            <i class="ti ti-upload"></i> 重新上傳附件
+                        </button>
+                        <button class="ex-btn sm danger" type="button" id="ex-e-img-clear-btn" style="display:none;" onclick="exClearEditImage()">
+                            <i class="ti ti-trash"></i> 移除目前附件
+                        </button>
+                        <span id="ex-e-img-filename" style="font-size:0.82em; color:var(--ex-text-secondary);"></span>
+                    </div>
+                    <input type="file" id="ex-e-file-input" accept="image/*,application/pdf,.pdf,.xlsx,.xls,.doc,.docx,.csv,.txt" style="display:none" onchange="exHandleEditFileSelect(event)">
+                </div>
+            </div>
+            <div class="ex-btn-row">
+                <button class="ex-btn" onclick="exCloseModal()">取消</button>
+                <button class="ex-btn primary" onclick="exUpdateExpense()"><i class="ti ti-check"></i> 儲存變更</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="app-bottom-nav">
+        <button class="nav-item active" onclick="switchMainView('view-itinerary', this)">
+            <i class="far fa-calendar-alt"></i> 行程總覽
+        </button>
+        <button class="nav-item" onclick="switchMainView('view-planner', this)">
+            <i class="fas fa-map-signs"></i> 路線規劃
+        </button>
+        <button class="nav-item" onclick="switchMainView('view-db', this)">
+            <i class="fas fa-book"></i> 交通資料庫
+        </button>
+        <button class="nav-item" onclick="switchMainView('view-expense', this)">
+            <i class="ti ti-wallet"></i> 記帳系統
+        </button>
+    </nav>
+
+    <script>
+        /* ---------------- 全局 App 切換邏輯 ---------------- */
+        function switchMainView(viewId, btnElement) {
+            document.querySelectorAll('.app-view').forEach(view => view.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            btnElement.classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        /* ---------------- 行程表 (Itinerary) 邏輯 ---------------- */
+        function openItineraryTab(tabId, btnEl) {
+            document.querySelectorAll('.it-content').forEach(content => { content.classList.remove('block'); content.classList.add('hidden'); });
+            document.querySelectorAll('.it-tab-btn').forEach(btn => btn.classList.remove('it-tab-active'));
+            document.getElementById('it-' + tabId).classList.remove('hidden');
+            document.getElementById('it-' + tabId).classList.add('block');
+            btnEl.classList.add('it-tab-active');
+        }
+
+        /* --- 行程筆記 雲端同步邏輯 --- */
+        let noteSaveTimers = {};
+        function loadItineraryNotesLocal() {
+            for(let i=1; i<=6; i++) {
+                const day = 'day' + i;
+                const val = localStorage.getItem('itinerary_note_' + day);
+                if(val) document.getElementById('note-' + day).value = val;
+            }
+        }
+        async function loadItineraryNotesFromCloud() {
+            loadItineraryNotesLocal();
+        }
+        function autoSaveNoteCloud(day) {
+            const statusEl = document.getElementById('note-status-' + day);
+            statusEl.classList.remove('opacity-0');
+            statusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 儲存中...';
+            statusEl.style.color = '#ea580c';
+            clearTimeout(noteSaveTimers[day]);
+            noteSaveTimers[day] = setTimeout(() => {
+                const val = document.getElementById('note-' + day).value;
+                localStorage.setItem('itinerary_note_' + day, val);
+                statusEl.innerHTML = '<i class="fas fa-save"></i> 已存本機';
+                statusEl.style.color = '#059669';
+                setTimeout(() => statusEl.classList.add('opacity-0'), 2000);
+            }, 1000);
+        }
+
+        /* ---------------- 交通查詢/資料庫 (Planner & DB) 邏輯 ---------------- */
+        const PLACES = [
+            { id:'airport', name:'✈️ 中部國際機場', group:'✈️ 機場', hub:'meitetsu_nagoya', hubFare:1170, hubMin:28 },
+            { id:'jrn', name:'🚉 名古屋站', group:'🚉 主要車站', hub:'jrn', hubFare:0, hubMin:0 },
+            { id:'sakae', name:'🏙️ 榮（栄）', group:'🚉 主要車站', hub:'sakae', hubFare:0, hubMin:0 },
+            { id:'nagoya_castle', name:'🏯 名古屋城', group:'🏯 市區景點', hub:'shiyakusho', hubFare:0, hubMin:5 },
+            { id:'osu', name:'🛍️ 大須商店街', group:'🏯 市區景點', hub:'osu_kannon', hubFare:0, hubMin:3 },
+            { id:'ise', name:'⛩️ 伊勢神宮', group:'🌄 近郊城市', hub:'kintetsu_nagoya', hubFare:3500, hubMin:90 }
+        ];
+        const PLACE_MAP = {}; PLACES.forEach(p => PLACE_MAP[p.id] = p);
+        const ROUTES = {};
+        function rkey(a,b){ return [a,b].sort().join('|'); }
+        function addRoute(a,b,opts){ const k=rkey(a,b); if(!ROUTES[k])ROUTES[k]=[]; opts.forEach(o=>ROUTES[k].push(o)); }
+        
+        addRoute('airport','jrn',[{ name:'名鐵 μSKY 特急', icon:'🚃', fare:1170, duration:28, recommended:true, steps:['中部國際機場站 → 名鐵名古屋站'], note:'<a href="https://www.meitetsu.co.jp/cht/" target="_blank" style="color:var(--blue);text-decoration:underline;">官方時刻表</a>' }]);
+        addRoute('jrn','nagoya_castle',[{ name:'地下鐵', icon:'🚇', fare:210, duration:12, recommended:true, steps:['東山線:名古屋→伏見', '名城線:伏見→市役所站'], note:'' }]);
+        addRoute('jrn','sakae',[{ name:'地下鐵東山線', icon:'🚇', fare:210, duration:5, recommended:true, steps:['名古屋站 → 榮站'] }]);
+        addRoute('jrn','ise',[{ name:'近鐵 特急', icon:'🚃', fare:3500, duration:90, recommended:true, steps:['近鐵名古屋站 → 宇治山田站'], note:'<a href="https://www.ticket.kintetsu.co.jp/M/MZZ/MZZ20.do" target="_blank" style="color:var(--blue);text-decoration:underline;">線上預約特急券</a>' }]);
+
+        const dbData=[
+            {id:1,category:"機場交通",scheme:"scheme-airport",icon:"✈️",title:"中部國際機場 ⇔ 名古屋市區",tags:["名鐵","Airport Liner"],keywords:["機場","名鐵","特急"],content:"搭乘「名鐵機場線特急」往名鐵岐阜方向，至「名鐵名古屋站」下車，車程約28分。\n🔗 官方網站：<a href='https://www.meitetsu.co.jp/cht/airport-access/' target='_blank' style='color:var(--blue);text-decoration:underline;font-weight:bold;'>名鐵機場聯絡指南</a>"},
+            {id:2,category:"地下鐵",scheme:"scheme-metro",icon:"🚇",title:"名古屋市營地下鐵",tags:["東山線","名城線","櫻通線"],keywords:["地下鐵","捷運","210"],content:"名古屋市內交通骨幹。東山線(黃)及櫻通線(紅)行經名古屋與榮站；名城線(紫)為環狀線可達名古屋城。基本票價為210日圓起。\n🔗 官方網站：<a href='https://www.kotsu.city.nagoya.jp/tw/pc_tw/subway/' target='_blank' style='color:var(--blue);text-decoration:underline;font-weight:bold;'>名古屋市交通局</a>"},
+            {id:3,category:"巴士",scheme:"scheme-bus",icon:"🚌",title:"觀光路線巴士「Me～guru」",tags:["觀光專車"],keywords:["巴士","Me-guru","名古屋城"],content:"專為觀光客設計的金色巴士，行駛於名古屋城、德川美術館等主要景點。單次搭乘：大人210日圓。行駛日為週二至週日。\n🔗 官方網站：<a href='https://www.nagoya-info.jp/custom/meguru/' target='_blank' style='color:var(--blue);text-decoration:underline;font-weight:bold;'>Me～guru 路線與時刻表</a>"},
+            {id:5,category:"優惠票券",scheme:"scheme-ticket",icon:"🎫",title:"地下鐵全線24小時券",tags:["吃到飽","可跨日"],keywords:["票券","一日券","760"],content:"24小時內不限次數搭乘6條地下鐵路線。售價：大人760日圓。只要搭乘4次以上就回本。\n🔗 官方網站：<a href='https://www.kotsu.city.nagoya.jp/tw/pc_tw/ticket/TRP0004036.htm' target='_blank' style='color:var(--blue);text-decoration:underline;font-weight:bold;'>乘車券發售資訊</a>"},
+            {id:9,category:"近郊鐵道",scheme:"scheme-regional",icon:"🚂",title:"名古屋近郊鐵道",tags:["跨縣市","遠程"],keywords:["JR","名鐵","近鐵"],content:"前往市區郊外的選擇：\n• 名鐵線：往犬山、常滑。\n• 近鐵：往三重、伊勢、大阪。\n🔗 官方網站：<a href='https://www.kintetsu.co.jp/foreign/chinese-han/' target='_blank' style='color:var(--blue);text-decoration:underline;font-weight:bold;'>近畿日本鐵道</a>"}
+        ];
+
+        function initPlanner(){
+            const groups={}; PLACES.forEach(p=>{ if(!groups[p.group]) groups[p.group]=[]; groups[p.group].push(p); });
+            ['fromSelect','toSelect'].forEach(id=>{
+                const sel=document.getElementById(id);
+                Object.entries(groups).forEach(([gname,ps])=>{
+                    const og=document.createElement('optgroup'); og.label=gname;
+                    ps.forEach(p=>{ og.appendChild(new Option(p.name,p.id)); }); sel.appendChild(og);
+                });
+            });
+            document.getElementById('fromSelect').value='airport'; document.getElementById('toSelect').value='jrn';
+        }
+
+        function planRoute(){
+            const fi=document.getElementById('fromSelect').value, ti=document.getElementById('toSelect').value;
+            if(fi===ti){ alert('出發地與目的地相同！'); return; }
+            document.getElementById('routeResults').classList.add('show');
+            document.getElementById('routeTitle').textContent = PLACE_MAP[fi].name.replace(/^[^\s]+\s/,'')+' → '+PLACE_MAP[ti].name.replace(/^[^\s]+\s/,'');
+            const routes = ROUTES[rkey(fi,ti)];
+            if(!routes){
+                document.getElementById('routeSubtitle').textContent='建議路線';
+                document.getElementById('routeCards').innerHTML=`<div class="t-no-route-box"><h3>此路線暫無詳細資料</h3><p>建議先前往名古屋站，再轉乘地下鐵。</p></div>`;
+                document.getElementById('tipBox').style.display='none'; return;
+            }
+            document.getElementById('routeSubtitle').textContent='找到 '+routes.length+' 個方案';
+            document.getElementById('routeCards').innerHTML=routes.map(r=>{
+                const steps = r.steps.map((s,si)=>`<div class="t-step"><div class="t-step-dot ${si===0?'start':si===r.steps.length-1?'end':'transfer'}"></div><div class="t-step-text">${s}</div></div>`).join('');
+                return `<div class="t-route-card ${r.recommended?'recommended':''}"><div class="t-route-card-header"><div class="t-route-card-left"><div class="t-route-mode-icon">${r.icon}</div><div class="t-route-name">${r.name}</div></div></div><div class="t-route-stats"><div class="t-route-stat"><span class="t-route-stat-val blue">${r.fare} 日圓</span></div><div class="t-route-stat"><span class="t-route-stat-val">${r.duration}分</span></div></div><div class="t-route-steps">${steps}</div></div>`;
+            }).join('');
+            const tips = routes.map(r=>r.note).filter(n=>n);
+            if(tips.length){ document.getElementById('tipBox').style.display='block'; document.getElementById('tipText').innerHTML='💡 '+tips.join(' / '); }
+            else document.getElementById('tipBox').style.display='none';
+        }
+
+        let dbSearch='', dbCat='全部';
+        function renderDB(){
+            const term = dbSearch.toLowerCase();
+            const filtered=dbData.filter(i=>{
+                return (dbCat==='全部'||i.category===dbCat) && (!term || i.title.toLowerCase().includes(term) || i.content.toLowerCase().includes(term));
+            });
+            document.getElementById('resultCount').textContent = '顯示 '+filtered.length+' 筆資訊';
+            if(!filtered.length){ document.getElementById('cardGrid').innerHTML=`<div class="t-empty" style="grid-column:1/-1"><h3>找不到符合的交通資訊</h3></div>`; return; }
+            document.getElementById('cardGrid').innerHTML=filtered.map((item,i)=>`<div class="t-card ${item.scheme}" style="animation-delay:${i*0.06}s"><div class="t-card-accent"></div><div class="t-card-body"><div class="t-card-header"><div class="t-card-icon">${item.icon}</div><div><div class="t-cat-label">${item.category}</div><div class="t-card-title">${item.title}</div></div></div><div class="t-card-content">${item.content}</div></div></div>`).join('');
+        }
+
+        document.getElementById('planBtn').addEventListener('click',planRoute);
+        document.getElementById('swapBtn').addEventListener('click',()=>{
+            const f=document.getElementById('fromSelect'), t=document.getElementById('toSelect');
+            [f.value, t.value] = [t.value, f.value];
+        });
+        document.getElementById('filterTabs').addEventListener('click',e=>{
+            if(e.target.classList.contains('t-tab')){
+                document.querySelectorAll('.t-tab').forEach(t=>t.classList.remove('active'));
+                e.target.classList.add('active'); dbCat=e.target.dataset.cat; renderDB();
+            }
+        });
+        document.getElementById('searchInput').addEventListener('input',e=>{ dbSearch=e.target.value; renderDB(); });
+        initPlanner(); renderDB();
+
+        /* ========================================================================= */
+        /* --------- 記帳系統 (純本機儲存版) ---------------- */
+        /* ========================================================================= */
+
+        // 幣別換算表：以 TWD 為基準（1 單位外幣 = 多少 TWD），可自行調整匯率
+        const exRates = { TWD: 1, JPY: 0.21, USD: 31.5 };
+        const exCategories = [
+            { id: 'food', label: '餐飲', keywords: ['午餐','晚餐','早餐','拉麵','壽司','咖啡','餐廳','吃'] },
+            { id: 'transport', label: '交通', keywords: ['電車','地下鐵','巴士','機場','計程車','車票','新幹線'] },
+            { id: 'shopping', label: '購物', keywords: ['百貨','藥妝','伴手禮','商店','購物'] },
+            { id: 'lodging', label: '住宿', keywords: ['飯店','旅館','住宿','民宿'] },
+            { id: 'ticket', label: '門票/景點', keywords: ['門票','入場','景點','博物館','神社'] },
+            { id: 'other', label: '其他', keywords: [] }
+        ];
+
+        let exExpenses = JSON.parse(localStorage.getItem('ex_expenses')) || [];
+        let exTrips = JSON.parse(localStorage.getItem('ex_trips')) || [{ id: 'trip_1', name: '日本伊勢・名古屋 (2026)' }];
+        let exCurrentTrip = localStorage.getItem('ex_current_trip') || exTrips[0].id;
+        let exEditingId = null;
+        let exEditAttachment = null;
+
+        function exSaveTrips() { localStorage.setItem('ex_trips', JSON.stringify(exTrips)); }
+        function exSaveExpenses() { localStorage.setItem('ex_expenses', JSON.stringify(exExpenses)); }
+
+        function exPopulateSelects() {
+            const currOpts = Object.keys(exRates).map(c => `<option value="${c}">${c}</option>`).join('');
+            document.querySelectorAll('.ex-currency-select').forEach(sel => sel.innerHTML = currOpts);
+            const catOpts = exCategories.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+            document.querySelectorAll('.ex-category-select').forEach(sel => sel.innerHTML = catOpts);
+            document.getElementById('ex-filter-cat').innerHTML = '<option value="">所有類別</option>' + catOpts;
+            document.getElementById('ex-filter-curr').innerHTML = '<option value="">所有幣別</option>' + currOpts;
+        }
+
+        function exInitCloud() {
+            document.querySelector('.ex-cloud-status').innerHTML = '<i class="ti ti-device-floppy"></i> 離線儲存模式 (已儲存於本機瀏覽器)';
+            loadItineraryNotesLocal();
+            exPopulateSelects();
+            const today = new Date().toISOString().slice(0,10);
+            if(document.getElementById('ex-f-date')) document.getElementById('ex-f-date').value = today;
+            exRenderTripSelector(); exUpdateState();
+        }
+
+        function exRenderTripSelector() { document.getElementById('ex-trip-selector').innerHTML = exTrips.map(t => `<option value="${t.id}" ${t.id===exCurrentTrip?'selected':''}>${t.name}</option>`).join(''); }
+
+        function exSwitchTrip() {
+            exCurrentTrip = document.getElementById('ex-trip-selector').value;
+            localStorage.setItem('ex_current_trip', exCurrentTrip);
+            exUpdateState();
+        }
+
+        function exAddTrip() {
+            const name = prompt('請輸入新旅程名稱：');
+            if(!name || !name.trim()) return;
+            const trip = { id: 'trip_' + Date.now(), name: name.trim() };
+            exTrips.push(trip); exCurrentTrip = trip.id;
+            exSaveTrips(); localStorage.setItem('ex_current_trip', exCurrentTrip);
+            exRenderTripSelector(); exUpdateState();
+        }
+
+        function exDeleteTrip() {
+            if(exTrips.length <= 1) { alert('至少需保留一個旅程'); return; }
+            if(!confirm('確定刪除目前旅程？該旅程下所有花費記錄將一併刪除。')) return;
+            exExpenses = exExpenses.filter(e => e.tripId !== exCurrentTrip);
+            exTrips = exTrips.filter(t => t.id !== exCurrentTrip);
+            exCurrentTrip = exTrips[0].id;
+            exSaveTrips(); exSaveExpenses(); localStorage.setItem('ex_current_trip', exCurrentTrip);
+            exRenderTripSelector(); exUpdateState();
+        }
+
+        function exSwitchTab(name, btnEl) {
+            document.querySelectorAll('.ex-tab-content').forEach(c => c.style.display = 'none');
+            document.getElementById('ex-tab-'+name).style.display = 'block';
+            document.querySelectorAll('.ex-tab').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+        }
+
+        function exAutoAnalyze() {
+            const name = document.getElementById('ex-f-name').value;
+            const tag = document.getElementById('ex-f-ai-tag'), text = document.getElementById('ex-f-ai-text');
+            if(!name.trim()) { tag.style.display = 'none'; return; }
+            const match = exCategories.find(c => c.keywords.some(k => name.includes(k)));
+            const cat = match || exCategories[exCategories.length - 1];
+            document.getElementById('ex-f-category').value = cat.id;
+            tag.style.display = 'flex';
+            text.textContent = '已自動歸類為「' + cat.label + '」';
+        }
+
+        function exCatLabel(id) { const c = exCategories.find(c => c.id === id); return c ? c.label : '其他'; }
+
+        function exUpdateState() {
+            const currExp = exExpenses.filter(e => e.tripId === exCurrentTrip);
+            const total = currExp.reduce((a,b)=>a + (b.amount * (exRates[b.currency]||1)), 0);
+            const todayStr = new Date().toISOString().slice(0,10);
+            const todayTotal = currExp.filter(e => e.date === todayStr).reduce((a,b)=>a + (b.amount * (exRates[b.currency]||1)), 0);
+            document.getElementById('ex-stat-total').textContent = '$' + Math.round(total).toLocaleString();
+            document.getElementById('ex-stat-count').textContent = currExp.length;
+            if(document.getElementById('ex-stat-today')) document.getElementById('ex-stat-today').textContent = '$' + Math.round(todayTotal).toLocaleString();
+            exRenderList();
+        }
+
+        function exRenderList() {
+            const catFilter = document.getElementById('ex-filter-cat')?.value || '';
+            const currFilter = document.getElementById('ex-filter-curr')?.value || '';
+            const search = (document.getElementById('ex-filter-search')?.value || '').trim().toLowerCase();
+            const list = exExpenses.filter(e => e.tripId === exCurrentTrip
+                && (!catFilter || e.category === catFilter)
+                && (!currFilter || e.currency === currFilter)
+                && (!search || e.name.toLowerCase().includes(search)))
+                .sort((a,b) => (b.date||'').localeCompare(a.date||''));
+            const el = document.getElementById('ex-expense-list');
+            if(!list.length) { el.innerHTML = '<div class="ex-empty-state"><i class="ti ti-receipt-off"></i><p>尚無花費記錄</p></div>'; return; }
+            el.innerHTML = list.map(e => `
+                <div class="ex-expense-item">
+                    <div class="ex-expense-icon" style="background:#FAEEDA;color:#BA7517"><i class="ti ti-receipt"></i></div>
+                    <div class="ex-expense-info"><div class="ex-expense-name">${e.name}</div><div class="ex-expense-meta">${e.date || ''} · ${exCatLabel(e.category)}${e.location ? ' · ' + e.location : ''}</div></div>
+                    <div class="ex-expense-amount"><div class="original">${e.currency} ${e.amount}</div></div>
+                    <div class="ex-expense-actions"><button class="ex-btn sm" onclick="exOpenEdit('${e.id}')"><i class="ti ti-edit"></i></button><button class="ex-btn sm danger" onclick="exDeleteExpense('${e.id}')"><i class="ti ti-trash"></i></button></div>
+                </div>`).join('');
+        }
+
+        function exOpenEdit(id) {
+            const e = exExpenses.find(x => x.id === id); if(!e) return; exEditingId = id;
+            document.getElementById('ex-e-name').value = e.name;
+            document.getElementById('ex-e-amount').value = e.amount;
+            document.getElementById('ex-e-currency').value = e.currency;
+            document.getElementById('ex-e-date').value = e.date;
+            document.getElementById('ex-e-category').value = e.category || 'other';
+            document.getElementById('ex-e-location').value = e.location || '';
+            document.getElementById('ex-e-note').value = e.note || '';
+            exEditAttachment = e.attachment || null;
+            exShowEditAttachment(exEditAttachment);
+            document.getElementById('ex-edit-modal').style.display = 'flex';
+        }
+        function exCloseModal() { document.getElementById('ex-edit-modal').style.display = 'none'; }
+
+        function exUpdateExpense() {
+            const idx = exExpenses.findIndex(x => x.id === exEditingId);
+            if(idx > -1) {
+                exExpenses[idx].name = document.getElementById('ex-e-name').value.trim();
+                exExpenses[idx].amount = parseFloat(document.getElementById('ex-e-amount').value) || 0;
+                exExpenses[idx].currency = document.getElementById('ex-e-currency').value;
+                exExpenses[idx].date = document.getElementById('ex-e-date').value;
+                exExpenses[idx].category = document.getElementById('ex-e-category').value;
+                exExpenses[idx].location = document.getElementById('ex-e-location').value.trim();
+                exExpenses[idx].note = document.getElementById('ex-e-note').value.trim();
+                exExpenses[idx].attachment = exEditAttachment;
+                exSaveExpenses();
+                exCloseModal(); exUpdateState();
+            }
+        }
+
+        function exDeleteExpense(id) {
+            if(!confirm('確定刪除？')) return;
+            exExpenses = exExpenses.filter(e => e.id !== id);
+            exSaveExpenses();
+            exUpdateState();
+        }
+
+        function exSaveExpense() {
+            const name = document.getElementById('ex-f-name').value.trim();
+            const amount = parseFloat(document.getElementById('ex-f-amount').value);
+            if(!name || isNaN(amount)) { alert('請輸入消費名稱與有效金額'); return; }
+            const exp = {
+                id: 'exp_' + Date.now(),
+                tripId: exCurrentTrip,
+                name, amount,
+                currency: document.getElementById('ex-f-currency').value,
+                date: document.getElementById('ex-f-date').value,
+                category: document.getElementById('ex-f-category').value || 'other',
+                location: document.getElementById('ex-f-location').value.trim(),
+                note: document.getElementById('ex-f-note').value.trim()
+            };
+            exExpenses.push(exp);
+            exSaveExpenses();
+            exClearForm(); exSwitchTab('list', document.querySelector('.ex-tab')); exUpdateState();
+        }
+
+        function exClearForm() {
+            document.getElementById('ex-f-name').value = '';
+            document.getElementById('ex-f-amount').value = '';
+            document.getElementById('ex-f-location').value = '';
+            document.getElementById('ex-f-note').value = '';
+            document.getElementById('ex-f-ai-tag').style.display = 'none';
+        }
+
+        function exExportCSV() {
+            const list = exExpenses.filter(e => e.tripId === exCurrentTrip);
+            if(!list.length) { alert('目前旅程沒有花費記錄'); return; }
+            const header = ['日期','名稱','類別','金額','幣別','地點','備註'];
+            const rows = list.map(e => [e.date, e.name, exCatLabel(e.category), e.amount, e.currency, e.location||'', e.note||'']);
+            const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = '旅遊記帳_' + exCurrentTrip + '.csv';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exOcrNotAvailable() { alert('發票辨識功能尚未開放，請改用「新增記帳」分頁手動輸入記錄。'); }
+
+        function exShowEditAttachment(att) {
+            const previewWrap = document.getElementById('ex-e-img-preview');
+            const img = document.getElementById('ex-e-img');
+            const fileInfo = document.getElementById('ex-e-file-info');
+            const clearBtn = document.getElementById('ex-e-img-clear-btn');
+            const filenameEl = document.getElementById('ex-e-img-filename');
+            if(!att) {
+                previewWrap.style.display = 'none';
+                img.style.display = 'none';
+                fileInfo.style.display = 'none';
+                clearBtn.style.display = 'none';
+                filenameEl.textContent = '';
+                return;
+            }
+            previewWrap.style.display = 'block';
+            clearBtn.style.display = 'inline-flex';
+            filenameEl.textContent = att.name || '';
+            if(att.type && att.type.startsWith('image/')) {
+                img.src = att.data; img.style.display = 'block';
+                fileInfo.style.display = 'none';
+            } else {
+                img.style.display = 'none';
+                fileInfo.style.display = 'flex';
+                fileInfo.innerHTML = `<i class="ti ti-file"></i> ${att.name || '附件檔案'}`;
+            }
+        }
+
+        function exHandleEditFileSelect(event) {
+            const file = event.target.files && event.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                exEditAttachment = { name: file.name, type: file.type, data: reader.result };
+                exShowEditAttachment(exEditAttachment);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function exClearEditImage() {
+            exEditAttachment = null;
+            document.getElementById('ex-e-file-input').value = '';
+            exShowEditAttachment(null);
+        }
+
+        exInitCloud();
+    </script>
+</body>
+</html>
